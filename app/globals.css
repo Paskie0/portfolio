@@ -232,6 +232,31 @@
     }
 }
 
+/* Draws the signature on page load. Pure CSS so it starts with the first
+   paint instead of flashing the finished signature until hydration. Durations
+   come from components/replay-signature.tsx; the replay-on-click cancels these
+   animations and takes over from wherever the stroke is. */
+@media (prefers-reduced-motion: no-preference) {
+    .signature-draw path[stroke] {
+        stroke-dasharray: 1 2.01;
+        animation: signature-draw var(--signature-draw-ms) var(--signature-easing) both;
+    }
+    /* The trailing dot appears right after the main stroke finishes. */
+    .signature-draw path[stroke] ~ path[stroke] {
+        animation-duration: var(--signature-dot-ms);
+        animation-delay: var(--signature-draw-ms);
+    }
+}
+
+@keyframes signature-draw {
+    from {
+        stroke-dashoffset: 1.01;
+    }
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
 @keyframes theme-icon-out {
     from {
         transform: rotate(0deg) scale(1);

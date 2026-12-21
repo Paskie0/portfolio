@@ -1,26 +1,20 @@
 import { PROJECTS } from "@/data/data";
 import Project from "@/components/project";
 import Link from "next/link";
-import Signature from "@/components/icons/Signature";
+import ReplaySignature from "@/components/replay-signature";
 import Location from "@/components/location";
 import RandomGame from "@/components/randomGame";
 import DateTime from "@/components/date-time";
 import ThemeSwitcher from "@/components/theme-switcher";
-import EffectHint from "@/components/effect-hint";
 import { ArrowUpRight } from "lucide-react";
 
 export default function Home() {
   return (
-    <div className="max-w-5xl lg:mx-auto">
-      <div className="max-w-5xl lg:mx-auto">
-        <EffectHint />
-      </div>
-      <main className="select-text lg:max-w-3xl min-h-screen lg:min-h-0 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto px-6 py-10 xs:p-10 sm:p-16 md:p-20 lg:p-16 bg-stone-100/75 dark:bg-stone-900/75 border border-transparent lg:border-muted-foreground/50 lg:dark:border-muted">
+    <div className="max-w-5xl mx-auto">
+      <main className="select-text lg:max-w-3xl px-6 py-10 xs:p-10 sm:p-16 md:p-20 lg:p-16">
         <div className="grid gap-12">
           <div className="flex items-center justify-between">
-            <Link href="/" className="relative w-24">
-              <Signature className="w-full h-full hover:scale-95 text-foreground hover:text-accent-fun transition-all duration-300" />
-            </Link>
+            <ReplaySignature />
             <ThemeSwitcher />
           </div>
           <div className="grid gap-3 text-sm text-muted-foreground animate-fade-in-up [animation-delay:200ms]">

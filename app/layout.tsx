@@ -27,7 +27,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning className="scroll-smooth">
       <body
-        className={`${inter.variable} ${doto.variable} antialiased font-sans min-h-screen flex flex-col select-none bg-stone-100 dark:bg-stone-900 lg:bg-background lg:dark:bg-background lg:justify-end lg:pt-16`}
+        className={`${inter.variable} ${doto.variable} antialiased font-sans min-h-screen flex select-none bg-stone-100 dark:bg-background`}
       >
         <CursorSpotlight />
         <ThemeProvider

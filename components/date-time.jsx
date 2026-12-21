@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useFunData } from "@/hooks/useFunData";
+import { useTemperature } from "@/hooks/useTemperature";
 
 export default function DateTime() {
-  const { temperature, tempLoading, tempError } = useFunData();
+  const { temperature, tempLoading, tempError } = useTemperature();
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
@@ -27,8 +27,6 @@ export default function DateTime() {
     <span>No Signal...</span>
   ) : (
     <div className="text-nowrap">
-      <span className="group-hover:text-accent-fun"> {temperature}°C</span>
-      <span> • </span>
       <span>
         {now.toLocaleTimeString("nl-NL", {
           timeZone: "Europe/Amsterdam",
@@ -37,6 +35,8 @@ export default function DateTime() {
           hour12: false,
         })}
       </span>
+      <span> • </span>
+      <span className="group-hover:text-accent-fun"> {temperature}°C</span>
     </div>
   );
 }

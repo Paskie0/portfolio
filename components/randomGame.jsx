@@ -1,13 +1,13 @@
 "use client";
 
 import { useRef, useState, useEffect } from "react";
-import { useFunData } from "@/hooks/useFunData";
+import { useRandomGame } from "@/hooks/useRandomGame";
 import Link from "next/link";
 import Dice from "@/components/icons/Dice";
 import { getRotationDegrees } from "@/lib/utils";
 
 export default function RandomGame() {
-  const { randomGame, gameLoading, gameError, refetchGame } = useFunData();
+  const { randomGame, gameLoading, gameError, refetchGame } = useRandomGame();
   const buttonRef = useRef(null);
   const [isRefetching, setIsRefetching] = useState(false);
 
