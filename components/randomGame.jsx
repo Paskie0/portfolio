@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState } from "react";
 import { useRandomGame } from "@/hooks/useRandomGame";
 import Link from "next/link";
 import Dice from "@/components/icons/Dice";
@@ -9,11 +9,10 @@ import { getRotationDegrees } from "@/lib/utils";
 export default function RandomGame() {
   const { randomGame, gameLoading, gameError, refetchGame } = useRandomGame();
   const buttonRef = useRef(null);
-  const [isRefetching, setIsRefetching] = useState(false);
-
-  useEffect(() => {
-    if (!gameLoading) setIsRefetching(false);
-  }, [gameLoading]);
+  // The only load after the first one is a click on the dice, so once the
+  // user has rolled, any loading state is a user roll (full spin animation).
+  const [hasRolled, setHasRolled] = useState(false);
+  const isRefetching = hasRolled && gameLoading;
 
   function handleRefetch() {
     if (buttonRef.current) {
@@ -22,7 +21,7 @@ export default function RandomGame() {
         `${getRotationDegrees(buttonRef.current)}deg`,
       );
     }
-    setIsRefetching(true);
+    setHasRolled(true);
     refetchGame();
   }
 

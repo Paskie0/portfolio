@@ -42,7 +42,9 @@ export default function CursorSpotlight() {
     const reduceMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
-    const skipInteractive = reduceMotion || isTouchPrimary;
+    // The dots are invisible until the cursor (or a click ripple) lights
+    // them up, so without a mouse there's nothing to draw at all.
+    if (reduceMotion || isTouchPrimary) return;
 
     const target = { x: -9999, y: -9999 };
     const current = { x: -9999, y: -9999 };
@@ -67,10 +69,6 @@ export default function CursorSpotlight() {
       canvas!.style.width = `${width}px`;
       canvas!.style.height = `${height}px`;
       ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
-      // Changing canvas.width/height clears the bitmap, and when the
-      // animation loop isn't running (skipInteractive) nothing would ever
-      // repaint it otherwise, so force an immediate redraw here.
-      draw();
     }
 
     function readColor(name: string) {
@@ -176,20 +174,6 @@ export default function CursorSpotlight() {
       const cols = Math.ceil(width / GRID_SIZE) + 1;
       const rows = Math.ceil(height / GRID_SIZE) + 1;
 
-      // Without a cursor (touch / reduced motion) nothing would ever light
-      // the dots up, so fall back to a static, always-visible grid there.
-      if (skipInteractive) {
-        ctx!.fillStyle = readColor("--dot-grid");
-        for (let row = 0; row < rows; row++) {
-          for (let col = 0; col < cols; col++) {
-            ctx!.beginPath();
-            ctx!.arc(col * GRID_SIZE, row * GRID_SIZE, 1, 0, Math.PI * 2);
-            ctx!.fill();
-          }
-        }
-        return;
-      }
-
       ctx!.fillStyle = spotlightColor;
       const spotlightReach = SPOTLIGHT_RADIUS * SPOTLIGHT_FALLOFF;
 
@@ -256,23 +240,6 @@ export default function CursorSpotlight() {
 
     resize();
     window.addEventListener("resize", resize);
-
-    // When the loop isn't running (skipInteractive), nothing else would
-    // notice next-themes flipping the "dark" class and repaint with the
-    // new --dot-grid/--foreground colors, so watch for it explicitly.
-    const themeObserver = new MutationObserver(() => draw());
-    themeObserver.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class"],
-    });
-
-    if (skipInteractive) {
-      return () => {
-        window.removeEventListener("resize", resize);
-        themeObserver.disconnect();
-      };
-    }
-
     window.addEventListener("mousemove", handleMove, { passive: true });
     window.addEventListener("mousedown", handleDown, { passive: true });
     window.addEventListener("mouseup", handleUp, { passive: true });
@@ -286,7 +253,6 @@ export default function CursorSpotlight() {
       window.removeEventListener("mouseup", handleUp);
       if (frame !== null) cancelAnimationFrame(frame);
       if (holdTimeout !== null) clearTimeout(holdTimeout);
-      themeObserver.disconnect();
     };
   }, []);
 
