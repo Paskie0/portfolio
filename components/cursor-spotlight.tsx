@@ -5,21 +5,21 @@ import * as React from "react";
 const GRID_SIZE = 24;
 const SPOTLIGHT_RADIUS = 220;
 const SPOTLIGHT_FALLOFF = 0.5;
-const SPOTLIGHT_FADE_EASE = 0.1; // how quickly the spotlight fades in/out when toggled
+const SPOTLIGHT_FADE_EASE = 0.1; // how quickly the spotlight fades in/out (toggle, hover, after a ripple)
 // Spring that drags the spotlight towards the cursor. Lower stiffness = more
 // lag, lower damping = more overshoot/wobble when the cursor stops.
-const SPRING_STIFFNESS = 0.018;
-const SPRING_DAMPING = 0.86;
+const SPRING_STIFFNESS = 0.025;
+const SPRING_DAMPING = 0.8;
 // Droplet deformation: how much the spotlight stretches per px/frame of speed.
-const STRETCH_PER_SPEED = 0.04;
-const MAX_STRETCH = 2.2; // extra stretch on top of 1 (so 3.2x at most)
-const HEAD_STRETCH = 0.25; // fraction of the stretch applied to the leading edge (the rest becomes the tail)
+const STRETCH_PER_SPEED = 0.06;
+const MAX_STRETCH = 2.2; // extra stretch on top of 1
+const HEAD_STRETCH = 0.5; // fraction of the stretch applied to the leading edge (the rest becomes the tail)
 const RIPPLE_SPEED = 500; // px/s
 const RIPPLE_MAX_RADIUS = SPOTLIGHT_RADIUS * 2 + 150; // a bit past the spotlight's diameter
 const RIPPLE_LIFETIME = RIPPLE_MAX_RADIUS / RIPPLE_SPEED;
 const RIPPLE_SIGMA = 40; // width of the traveling wavefront
 const RIPPLE_SWELL = 0.5; // how much a dot grows at the peak of the wave
-const RIPPLE_PUSH = 20; // px a dot is displaced outward at the peak of the wave
+const RIPPLE_PUSH = 25; // px a dot is displaced outward at the peak of the wave
 const RIPPLE_GLOW = 0.9; // how brightly the wavefront lights up the dots
 const HOLD_TOGGLE_MS = 500;
 
@@ -112,11 +112,16 @@ export default function CursorSpotlight() {
       // target rather than `hoveringPointer`, which only updates on mousemove.
       if (isClickable(event.target)) return;
       if (!disabled) {
+        // The spotlight turns into the ripple: spawn it where the spotlight
+        // actually is (it lags behind the cursor) and hand over instantly. At
+        // t=0 the wavefront is a soft blob about the spotlight's size, so the
+        // swap is seamless; it then opens up into a ring with a clear center.
         ripples.push({
           x: event.clientX,
           y: event.clientY,
           start: performance.now(),
         });
+        spotlightIntensity = 0;
       }
       holdTimeout = window.setTimeout(() => {
         disabled = !disabled;
@@ -163,6 +168,8 @@ export default function CursorSpotlight() {
       );
 
       const spotlightColor = readColor("--foreground");
+      // Keep the spotlight away while any ripple is still traveling outward;
+      // it fades back in around the cursor once the last one has finished.
       const targetIntensity = disabled || hoveringPointer ? 0 : 1;
       spotlightIntensity +=
         (targetIntensity - spotlightIntensity) * SPOTLIGHT_FADE_EASE;
